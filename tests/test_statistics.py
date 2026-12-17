@@ -81,6 +81,7 @@ async def test_import_continues_from_last_stored_sum() -> None:
     _hass, metadata, stats = add.call_args.args
     assert metadata["statistic_id"] == STAT_ID
     assert metadata["unit_of_measurement"] == "m³"
+    assert metadata["unit_class"] == "volume"
     assert metadata["has_sum"] is True
     assert metadata["mean_type"] == StatisticMeanType.NONE
     assert "has_mean" not in metadata  # deprecated, HA drops it in 2026.4
@@ -116,6 +117,7 @@ async def test_import_with_price_adds_cost_statistic() -> None:
     _hass, metadata, stats = add.call_args_list[1].args
     assert metadata["statistic_id"] == COST_ID
     assert metadata["unit_of_measurement"] == "CZK"
+    assert metadata["unit_class"] is None
     assert metadata["has_sum"] is True
     assert [s["sum"] for s in stats] == [67.35]
 

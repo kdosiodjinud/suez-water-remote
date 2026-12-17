@@ -49,6 +49,7 @@ _LOGGER = logging.getLogger(__name__)
 
 # m³ is one of the volume units the Energy dashboard accepts for water.
 _STATISTIC_UNIT = "m³"
+_STATISTIC_UNIT_CLASS = "volume"
 # How far back to look for the last stored sum when continuing a series. Rows
 # are daily, so this bounds the query to a few hundred rows.
 _CONTINUITY_LOOKBACK = timedelta(days=400)
@@ -115,6 +116,7 @@ async def _async_import(
     stat_id: str,
     name: str,
     unit: str,
+    unit_class: str | None,
     values: Mapping[date, float],
 ) -> None:
     base_sum = await get_instance(hass).async_add_executor_job(
@@ -129,6 +131,7 @@ async def _async_import(
         name=name,
         source=DOMAIN,
         statistic_id=stat_id,
+        unit_class=unit_class,
         unit_of_measurement=unit,
     )
     async_add_external_statistics(hass, metadata, stats)
@@ -149,7 +152,12 @@ async def async_import_meter_statistics(
     if not values:
         return
     await _async_import(
-        hass, statistic_id(meter_id), f"{MANUFACTURER} water {meter_id}", _STATISTIC_UNIT, values
+        hass,
+        statistic_id(meter_id),
+        f"{MANUFACTURER} water {meter_id}",
+        _STATISTIC_UNIT,
+        _STATISTIC_UNIT_CLASS,
+        values,
     )
     if price_per_m3 is not None:
         await _async_import(
@@ -157,6 +165,7 @@ async def async_import_meter_statistics(
             cost_statistic_id(meter_id),
             f"{MANUFACTURER} water cost {meter_id}",
             hass.config.currency,
+            None,
             {day: value * price_per_m3 for day, value in values.items()},
         )
 
